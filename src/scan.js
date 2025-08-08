@@ -1,5 +1,4 @@
-import puppeteer from 'puppeteer';
-import axe from 'axe-core';
+import { JSDOM } from 'jsdom';
 
 /**
  * Runs axe-core against the provided URL and returns the raw results.
@@ -7,17 +6,31 @@ import axe from 'axe-core';
  * @returns {Promise<object>} axe-core results object.
  */
 export async function runScan(url) {
-  const browser = await puppeteer.launch({args: ['--no-sandbox','--disable-setuid-sandbox']});
+  const res = await fetch(url);
+  const html = await res.text();
+  const dom = new JSDOM(html, { url });
+  const { window } = dom;
+  const previous = {
+    window: globalThis.window,
+    document: globalThis.document,
+    Node: globalThis.Node,
+    Element: globalThis.Element,
+    HTMLElement: globalThis.HTMLElement
+  };
+  globalThis.window = window;
+  globalThis.document = window.document;
+  globalThis.Node = window.Node;
+  globalThis.Element = window.Element;
+  globalThis.HTMLElement = window.HTMLElement;
   try {
-    const page = await browser.newPage();
-    await page.goto(url, { waitUntil: 'load' });
-    await page.evaluate(axe.source);
-    const results = await page.evaluate(async () => {
-      return await axe.run();
-    });
-    return results;
+    const axe = (await import('axe-core')).default;
+    return await axe.run(window.document);
   } finally {
-    await browser.close();
+    globalThis.window = previous.window;
+    globalThis.document = previous.document;
+    globalThis.Node = previous.Node;
+    globalThis.Element = previous.Element;
+    globalThis.HTMLElement = previous.HTMLElement;
   }
 }
 
