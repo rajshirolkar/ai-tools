@@ -1,0 +1,17 @@
+{
+  "name": "ai-tools",
+  "version": "1.0.0",
+  "description": "Some fun AI tools to play with",
+  "type": "module",
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node --test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axe-core": "^4.10.3",
+    "puppeteer": "^24.16.0"
+  }
+}
